@@ -4,7 +4,8 @@
  */
 
 const bcrypt = require('bcryptjs');
-const { User } = require('../models');
+const { models } = require('../models');
+const { User } = models;
 
 const testUsers = [
   {

@@ -8,7 +8,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const { Document, User, SignFlow } = require('../models');
-const auth = require('../middleware/auth');
+const { authenticate } = require('../middleware/auth');
 const validation = require('../middleware/validation');
 const upload = require('../middleware/upload');
 const { Op } = require('sequelize');
@@ -17,7 +17,7 @@ const { Op } = require('sequelize');
 const router = express.Router();
 
 // Tüm belgeleri listele (filtreleme ile)
-router.get('/', auth, async (req, res) => {
+router.get('/', authenticate, async (req, res) => {
   try {
     const { status, search, dateRange, page = 1, limit = 10 } = req.query;
     const userId = req.user.id;
@@ -124,7 +124,7 @@ router.get('/', auth, async (req, res) => {
 });
 
 // Belge detayını getir
-router.get('/:id', auth, async (req, res) => {
+router.get('/:id', authenticate, async (req, res) => {
   try {
     const document = await Document.findByPk(req.params.id, {
       include: [
@@ -171,7 +171,7 @@ router.get('/:id', auth, async (req, res) => {
 });
 
 // İmza bekleyen belgeleri getir
-router.get('/pending/signatures', auth, async (req, res) => {
+router.get('/pending/signatures', authenticate, async (req, res) => {
   try {
     const userId = req.user.id;
     
@@ -221,7 +221,7 @@ router.get('/pending/signatures', auth, async (req, res) => {
 });
 
 // Yeni belge oluştur
-router.post('/', auth, upload.single('file'), validation.documentValidation.create, validation.handleValidationErrors, async (req, res) => {
+router.post('/', authenticate, upload.single('file'), validation.documentValidation.create, validation.handleValidationErrors, async (req, res) => {
   try {
     const { title, description, documentType, priority, signers, content } = req.body;
     const createdById = req.user.id;
@@ -311,7 +311,7 @@ router.post('/', auth, upload.single('file'), validation.documentValidation.crea
 });
 
 // Belgeyi imzala/reddet
-router.post('/:id/sign', auth, async (req, res) => {
+router.post('/:id/sign', authenticate, async (req, res) => {
   try {
     const documentId = req.params.id;
     const userId = req.user.id;
@@ -390,7 +390,7 @@ router.post('/:id/sign', auth, async (req, res) => {
 });
 
 // Belge dosyasını indir
-router.get('/:id/download', auth, async (req, res) => {
+router.get('/:id/download', authenticate, async (req, res) => {
   try {
     const document = await Document.findByPk(req.params.id);
     
@@ -423,7 +423,7 @@ router.get('/:id/download', auth, async (req, res) => {
 });
 
 // Dashboard istatistikleri
-router.get('/stats/dashboard', auth, async (req, res) => {
+router.get('/stats/dashboard', authenticate, async (req, res) => {
   try {
     const userId = req.user.id;
     
@@ -673,13 +673,13 @@ router.route('/')
   });
 
 // Dashboard verileri için bir endpoint (içi boş, daha sonra doldurulabilir)
-router.get('/dashboard', auth, async (req, res) => {
+router.get('/dashboard', authenticate, async (req, res) => {
   res.json({ success: true, data: { message: "Dashboard data to be implemented." } });
 });
 
 
 // Rapor verileri için yeni endpoint
-router.get('/reports', auth, async (req, res) => {
+router.get('/reports', authenticate, async (req, res) => {
   try {
     const { period = 'month' } = req.query;
     const now = new Date();

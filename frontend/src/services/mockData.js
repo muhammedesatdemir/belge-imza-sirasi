@@ -3,6 +3,8 @@
  * Backend olmadan frontend geliştirmesi için kalıcı, stateful veri deposu.
  */
 
+import { StatsService } from './statsService';
+
 // --- KULLANICI VERİLERİ (Değişmez) ---
 const MOCK_USERS = {
   'admin@kurum.gov.tr': { id: 1, email: 'admin@kurum.gov.tr', password: 'admin123', firstName: 'Sistem', lastName: 'Yöneticisi', role: 'administrator', department: 'Bilgi İşlem', title: 'Sistem Yöneticisi', phone: '+90 312 123 45 67' },
@@ -32,14 +34,7 @@ const defaultPdfDataUrl = 'data:application/pdf;base64,' + btoa(
 // --- BELGE VERİLERİ (LocalStorage Destekli) ---
 const LOCAL_STORAGE_KEY = 'belge_imza_mock_documents';
 
-const defaultDocuments = [
-    { id: 1, title: '2024 Bütçe Onay Belgesi', description: 'Yıllık bütçe planının onaylanması hk.', status: 'pending', priority: 'Yüksek', documentType: 'Onay', createdAt: '2025-01-10T10:00:00Z', createdById: 2, createdBy: { firstName: 'Ahmet', lastName: 'Hazırlayan' }, signFlows: [{ signerId: 3, status: 'pending' }], fileDataUrl: defaultPdfDataUrl },
-    { id: 2, title: 'Personel Atama Talebi - Ahmet Yılmaz', description: 'Ahmet Yılmaz\'ın yeni görevine atanması.', status: 'signed', priority: 'Normal', documentType: 'Personel', createdAt: '2025-01-09T14:30:00Z', createdById: 2, createdBy: { firstName: 'Ahmet', lastName: 'Hazırlayan' }, fileDataUrl: defaultPdfDataUrl },
-    { id: 3, title: 'Satın Alma İhalesi Sonuçları', description: 'Yeni ofis ekipmanları için yapılan ihalenin sonuçları.', status: 'processing', priority: 'Normal', documentType: 'İhale', createdAt: '2025-01-08T11:00:00Z', createdById: 4, createdBy: { firstName: 'Ayşe', lastName: 'İnceleyici' }, fileDataUrl: defaultPdfDataUrl },
-    { id: 4, title: 'Gizlilik Politikası Güncellemesi', description: 'Yeni KVKK düzenlemelerine uyum için politika güncellemesi.', status: 'draft', priority: 'Düşük', documentType: 'Diğer', createdAt: '2025-01-07T16:00:00Z', createdById: 1, createdBy: { firstName: 'Sistem', lastName: 'Yöneticisi' }, fileDataUrl: defaultPdfDataUrl },
-    { id: 5, title: 'Q4 2024 Performans Raporu', description: 'Dördüncü çeyrek performans değerlendirme raporu.', status: 'signed', priority: 'Yüksek', documentType: 'Rapor', createdAt: '2024-12-28T09:00:00Z', createdById: 1, createdBy: { firstName: 'Sistem', lastName: 'Yöneticisi' }, fileDataUrl: defaultPdfDataUrl },
-    { id: 6, title: 'Yazılım Lisans Sözleşmesi', description: 'Yeni CRM yazılımı için lisans sözleşmesi.', status: 'overdue', priority: 'Acil', documentType: 'Sözleşme', createdAt: '2024-12-15T13:00:00Z', createdById: 4, createdBy: { firstName: 'Ayşe', lastName: 'İnceleyici' }, signFlows: [{ signerId: 3, status: 'pending' }], fileDataUrl: defaultPdfDataUrl },
-];
+const defaultDocuments = [];
 
 let mockDocuments = [];
 
@@ -65,6 +60,14 @@ const persistDocuments = () => {
 };
 
 let nextDocumentId = mockDocuments.length > 0 ? Math.max(...mockDocuments.map(d => d.id)) + 1 : (defaultDocuments.length + 1);
+
+// Development helper - localStorage'ı temizlemek için
+if (process.env.NODE_ENV === 'development' && window.location.search.includes('resetMockData=true')) {
+  localStorage.removeItem(LOCAL_STORAGE_KEY);
+  mockDocuments = defaultDocuments;
+  persistDocuments();
+  console.log('Mock data reset to defaults for consistency testing');
+}
 
 
 // --- VERİ YÖNETİM FONKSİYONLARI ---
@@ -152,10 +155,16 @@ const mockDb = {
     findById: (id) => mockDocuments.find(doc => doc.id === id),
     create: (docData, file) => {
       const creator = Object.values(MOCK_USERS).find(u => u.id === docData.createdBy) || MOCK_USERS['admin@kurum.gov.tr'];
+      
+      // Varsayılan imza akışı: signer@kurum.gov.tr (ID: 3)
+      const defaultSigners = [
+        { signerId: 3, status: 'pending' } // Mehmet İmzalayan
+      ];
+      
       const newDoc = {
         ...docData,
         id: nextDocumentId++,
-        status: 'draft',
+        status: 'pending', // Doğrudan imza bekliyor statüsü
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
         createdBy: {
@@ -166,49 +175,19 @@ const mockDb = {
         version: '1.0',
         fileUrl: file ? `/mock-documents/${file.name}` : null,
         fileDataUrl: docData.fileDataUrl, // Gelen base64 verisini sakla
-        signFlows: []
+        signFlows: defaultSigners // Varsayılan imza akışı
       };
       mockDocuments.push(newDoc);
       persistDocuments(); // Değişikliği LocalStorage'a kaydet
       return newDoc;
     },
     getDashboardStats: () => {
-         const total = mockDocuments.length;
-         const pending = mockDocuments.filter(d => ['pending', 'processing'].includes(d.status)).length;
-         const overdue = mockDocuments.filter(d => d.status === 'overdue').length;
-
-         const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
-         const completedToday = mockDocuments.filter(d => 
-             d.status === 'signed' && new Date(d.createdAt) > oneDayAgo
-         ).length;
-
-         const recentDocuments = [...mockDocuments]
-             .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-             .slice(0, 5)
-             .map(doc => {
-                 const creator = Object.values(MOCK_USERS).find(u => u.id === doc.createdById);
-                 return {
-                     ...doc,
-                     createdBy: {
-                         firstName: creator?.firstName || 'Bilinmiyor',
-                         lastName: creator?.lastName || ''
-                     }
-                 };
-             });
-
-         return {
-             totalDocuments: total,
-             pendingSignatures: pending,
-             completedToday: completedToday,
-             overdueDocuments: overdue,
-             recentDocuments: recentDocuments
-         };
-     },
+      const statsService = new StatsService(mockDocuments, MOCK_USERS);
+      return statsService.getDashboardStats();
+    },
     getPendingSignatures: (userId) => {
-      return mockDocuments.filter(doc => 
-        doc.status === 'pending' &&
-        doc.signFlows?.some(sf => sf.signerId === userId && sf.status === 'pending')
-      );
+      const statsService = new StatsService(mockDocuments, MOCK_USERS);
+      return statsService.getPendingSignatures(userId);
     },
     updateStatus: (documentId, action) => {
       const docIndex = mockDocuments.findIndex(doc => doc.id === documentId);
@@ -235,6 +214,10 @@ const mockDb = {
       mockDocuments[docIndex] = doc;
       persistDocuments();
       return doc;
+    },
+    getReportData: (period = 'month') => {
+      const statsService = new StatsService(mockDocuments, MOCK_USERS);
+      return statsService.getReportData(period);
     }
   }
 };

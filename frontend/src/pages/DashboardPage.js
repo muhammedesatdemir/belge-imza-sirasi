@@ -7,6 +7,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { documentAPI } from '../services/api';
+import { DocumentStatus } from '../services/statsService';
 import CreateDocumentModal from '../components/modals/CreateDocumentModal';
 import DocumentDetailModal from '../components/modals/DocumentDetailModal';
 import StatCard from '../components/StatCard';
@@ -26,24 +27,24 @@ const formatDate = (dateString) => {
   });
 };
 
-// Belge durumları için renk ve etiketler
+// Belge durumları için renk ve etiketler - merkezi status sistemi kullanıyor
 const statusColors = {
-  pending: 'bg-yellow-100 text-yellow-800',
-  signed: 'bg-green-100 text-green-800',
-  processing: 'bg-blue-100 text-blue-800',
-  draft: 'bg-gray-200 text-gray-800',
-  overdue: 'bg-red-100 text-red-800',
-  rejected: 'bg-red-200 text-red-900',
+  [DocumentStatus.PENDING]: 'bg-yellow-100 text-yellow-800',
+  [DocumentStatus.SIGNED]: 'bg-green-100 text-green-800',
+  [DocumentStatus.PROCESSING]: 'bg-blue-100 text-blue-800',
+  [DocumentStatus.DRAFT]: 'bg-gray-200 text-gray-800',
+  [DocumentStatus.OVERDUE]: 'bg-red-100 text-red-800',
+  [DocumentStatus.REJECTED]: 'bg-red-200 text-red-900',
   default: 'bg-gray-100 text-gray-800',
 };
 
 const statusLabels = {
-  pending: 'İmza Bekliyor',
-  signed: 'İmzalandı',
-  processing: 'Süreçte',
-  draft: 'Taslak',
-  overdue: 'Gecikmiş',
-  rejected: 'Reddedildi',
+  [DocumentStatus.PENDING]: 'İmza Bekliyor',
+  [DocumentStatus.SIGNED]: 'İmzalandı',
+  [DocumentStatus.PROCESSING]: 'Süreçte',
+  [DocumentStatus.DRAFT]: 'Taslak',
+  [DocumentStatus.OVERDUE]: 'Gecikmiş',
+  [DocumentStatus.REJECTED]: 'Reddedildi',
 };
 
 const DashboardPage = () => {
@@ -86,36 +87,7 @@ const DashboardPage = () => {
     overdue: 3
   };
 
-  const recentDocuments = dashboardData?.recentDocuments || [
-    {
-      id: 1,
-      title: "2024 Bütçe Onay Belgesi",
-      status: "pending",
-      createdDate: "2024-01-10",
-      type: "Onay"
-    },
-    {
-      id: 2,
-      title: "Personel Atama Talebi - Ahmet Yılmaz",
-      status: "signed",
-      createdDate: "2024-01-09",
-      type: "Personel"
-    },
-    {
-      id: 3,
-      title: "Satın Alma İhalesi Sonuçları",
-      status: "in_progress",
-      createdDate: "2024-01-08",
-      type: "İhale"
-    },
-    {
-      id: 4,
-      title: "Proje Değerlendirme Raporu",
-      status: "draft",
-      createdDate: "2024-01-07",
-      type: "Rapor"
-    }
-  ];
+  const recentDocuments = dashboardData?.recentDocuments || [];
 
   const getStatusBadge = (status) => {
     const statusConfig = {

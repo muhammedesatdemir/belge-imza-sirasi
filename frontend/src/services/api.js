@@ -5,7 +5,7 @@
 
 import mockDb from './mockData'; // Akıllı Mock Veri Deposunu import et
 
-const API_BASE_URL = 'http://localhost:5000/api';
+const API_BASE_URL = 'http://localhost:3000/api';
 
 // --- GERÇEK API İSTEĞİ FONKSİYONU ---
 const apiRequest = async (endpoint, options = {}) => {
@@ -190,15 +190,12 @@ export const documentAPI = {
     try {
       return await apiRequest(`/documents/reports?period=${period}`);
     } catch (error) {
-      // Hata durumunda boş bir rapor objesi döndürerek arayüzün çökmesini engelle
-      console.error('Rapor API hatası, boş veri döndürülüyor:', error);
+      // Mock Report Data
+      console.warn('Backend erişilemiyor, mock rapor verisi kullanılıyor:', error.message);
+      const mockReportData = mockDb.documents.getReportData(period);
       return { 
-        success: false, 
-        data: {
-          summary: {},
-          document_types: [],
-          department_stats: [],
-        } 
+        success: true, 
+        data: mockReportData
       };
     }
   },

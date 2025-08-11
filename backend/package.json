@@ -7,7 +7,9 @@
     "start": "node app.js",
     "dev": "nodemon app.js",
     "test": "echo \"Error: no test specified\" && exit 1",
-    "setup": "node scripts/createTestUsers.js"
+    "setup": "node scripts/createTestUsers.js",
+    "nuke-demo": "node scripts/nukeDemoData.js",
+    "reset-demo": "npm run nuke-demo && npm run setup"
   },
   "keywords": ["document", "signature", "workflow", "government"],
   "author": "Kamu Projesi",

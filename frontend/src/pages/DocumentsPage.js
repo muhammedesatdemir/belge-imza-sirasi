@@ -8,6 +8,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { documentAPI } from '../services/api';
 import DocumentDetailModal from '../components/modals/DocumentDetailModal';
 import EditDocumentModal from '../components/modals/EditDocumentModal';
+import CreateDocumentModal from '../components/modals/CreateDocumentModal';
 import toast from 'react-hot-toast';
 
 const DocumentsPage = () => {
@@ -47,45 +48,8 @@ const DocumentsPage = () => {
     } catch (error) {
       console.error('Documents load error:', error);
       
-      // Mock data fallback
-      setDocuments([
-        {
-          id: 1,
-          title: "2024 Bütçe Onay Belgesi",
-          description: "Yıllık bütçe planlaması onay belgesi",
-          status: "pending",
-          createdAt: "2024-01-10T10:00:00Z",
-          updatedAt: "2024-01-10T10:00:00Z",
-          createdBy: { firstName: "Ahmet", lastName: "Hazırlayan" },
-          documentType: "approval",
-          priority: "high",
-          currentSigners: ["mehmet.imzalayan@kurum.gov.tr"]
-        },
-        {
-          id: 2,
-          title: "Personel Atama Talebi - Ahmet Yılmaz",
-          description: "Yeni personel atama işlemleri",
-          status: "signed",
-          createdAt: "2024-01-09T14:30:00Z",
-          updatedAt: "2024-01-09T16:45:00Z",
-          createdBy: { firstName: "Ayşe", lastName: "İnceleyici" },
-          documentType: "personnel",
-          priority: "medium",
-          currentSigners: []
-        },
-        {
-          id: 3,
-          title: "Satın Alma İhalesi Sonuçları",
-          description: "Q1 satın alma ihale değerlendirme raporu",
-          status: "in_progress",
-          createdAt: "2024-01-08T09:15:00Z",
-          updatedAt: "2024-01-08T11:20:00Z",
-          createdBy: { firstName: "Mehmet", lastName: "İmzalayan" },
-          documentType: "procurement",
-          priority: "high",
-          currentSigners: ["ayse.inceleyici@kurum.gov.tr", "sistem.yoneticisi@kurum.gov.tr"]
-        }
-      ]);
+      // Mock data fallback - boş liste
+      setDocuments([]);
       
       if (error.code !== 'ECONNREFUSED' && !error.message.includes('ECONNREFUSED')) {
         console.warn('Backend bağlantısı yok, mock belgeler kullanılıyor');
@@ -325,6 +289,15 @@ const DocumentsPage = () => {
         onClose={() => {
           setShowViewModal(false);
           setSelectedDocument(null);
+        }}
+      />
+
+      <CreateDocumentModal 
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        onDocumentCreated={() => {
+          setShowCreateModal(false);
+          loadDocuments(); // Belge listesini yenile
         }}
       />
 
