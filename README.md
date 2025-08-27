@@ -1,6 +1,23 @@
 # Kurum İçi Belge İmza Süreci Yönetim Sistemi
 
-Bu sistem, kamu kurumlarında belgelerin kim tarafından ne zaman imzalanacağını belirleyen, imza sırasını yöneten ve belge sürecini dijitalleştiren bir uygulamadır.
+## 📋 Proje Hakkında
+
+Bu proje, **Türkiye Cumhuriyeti Cumhurbaşkanlığı İletişim Başkanlığı Bilgi İşlem Dairesi**'nde gerçekleştirilen staj sürecinde geliştirilmiştir. Sistem, kamu kurumlarında belgelerin kim tarafından ne zaman imzalanacağını belirleyen, imza sırasını yöneten ve belge sürecini dijitalleştiren bir uygulamadır.
+
+### 🎯 Staj Süreci Detayları
+- **Kurum**: Türkiye Cumhuriyeti Cumhurbaşkanlığı İletişim Başkanlığı
+- **Birim**: Bilgi İşlem Dairesi
+- **Proje Türü**: Staj Projesi
+- **Geliştirme Süresi**: Staj süresi boyunca
+- **Hedef**: Kamu kurumlarında dijital dönüşüm süreçlerine katkı sağlamak
+
+### 🏛️ Proje Amacı
+Bu sistem, geleneksel kağıt tabanlı belge imza süreçlerini dijital ortama taşıyarak:
+- İmza süreçlerini hızlandırır
+- Belge takibini kolaylaştırır
+- Şeffaflık ve hesap verebilirliği artırır
+- Kamu kaynaklarının verimli kullanımını sağlar
+- Çevre dostu çözümler sunar
 
 ## 🏗️ Teknolojiler
 
@@ -82,3 +99,36 @@ npm start
 - ✅ Modern ve responsive arayüz
 - ✅ PDF ön izleme
 - ✅ Güvenli dosya yükleme 
+
+## 🎓 Staj Sürecinde Öğrenilen Teknolojiler ve Deneyimler
+
+### 💻 Teknik Beceriler
+- **Full-Stack Web Geliştirme**: Node.js, Express.js, React
+- **Veritabanı Yönetimi**: MySQL, Sequelize ORM
+- **API Geliştirme**: RESTful API tasarımı ve implementasyonu
+- **Frontend Geliştirme**: Modern React hooks, Tailwind CSS
+- **Güvenlik**: JWT authentication, middleware yapıları
+- **Dosya İşlemleri**: Multer ile güvenli dosya yükleme
+
+### 🏛️ Kamu Sektörü Deneyimi
+- **Kurum İçi Süreç Analizi**: Mevcut iş akışlarının analizi
+- **Dijital Dönüşüm**: Geleneksel süreçlerin dijitalleştirilmesi
+- **Kullanıcı İhtiyaç Analizi**: Farklı birimlerin ihtiyaçlarının belirlenmesi
+- **Proje Yönetimi**: Staj sürecinde proje planlama ve takibi
+
+### 🔧 Geliştirme Süreci
+- **Agile Metodoloji**: Hızlı prototipleme ve iteratif geliştirme
+- **Test ve Doğrulama**: Kullanıcı geri bildirimleri ile sürekli iyileştirme
+- **Dokümantasyon**: Teknik ve kullanıcı dokümantasyonu hazırlama
+- **Deployment**: Uygulama kurulumu ve yapılandırması
+
+## 📞 İletişim
+
+Bu proje hakkında detaylı bilgi için:
+- **Geliştirici**: [Stajyer Öğrenci]
+- **Kurum**: Türkiye Cumhuriyeti Cumhurbaşkanlığı İletişim Başkanlığı
+- **Birim**: Bilgi İşlem Dairesi
+
+---
+
+*Bu proje, kamu sektöründe dijital dönüşüm süreçlerine katkı sağlamak amacıyla geliştirilmiştir.* 
